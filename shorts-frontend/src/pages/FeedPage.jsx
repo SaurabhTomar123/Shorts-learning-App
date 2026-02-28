@@ -13,7 +13,7 @@ export default function FeedPage() {
   const navigate = useNavigate();
   const { items, loading, error } = useSelector((s) => s.videos);
   const { isAuthenticated, user } = useSelector((s) => s.auth);
-  const [activeComment, setActiveComment] = useState(null); // video id or null
+  const [activeComment, setActiveComment] = useState(null);
 
   useEffect(() => {
     dispatch(fetchVideos());
@@ -39,7 +39,7 @@ export default function FeedPage() {
   if (error) {
     return (
       <div style={styles.center}>
-        <p style={{ color: "var(--accent)" }}>{error}</p>
+        <p style={{ color: "var(--accent-coral)" }}>{error}</p>
         <button style={styles.retryBtn} onClick={() => dispatch(fetchVideos())}>
           Retry
         </button>
@@ -50,7 +50,7 @@ export default function FeedPage() {
   if (items.length === 0) {
     return (
       <div style={styles.center}>
-        <p style={{ color: "var(--text-muted)" }}>No videos yet.</p>
+        <p style={{ color: "var(--text-muted)" }}>No lessons yet.</p>
       </div>
     );
   }
@@ -58,7 +58,7 @@ export default function FeedPage() {
   return (
     <>
       <div style={styles.nav}>
-        <span style={styles.navBrand}>▶ Shorts</span>
+        <span style={styles.navBrand}>Daily Lesson Shorts</span>
         <div style={styles.navRight}>
           {isAuthenticated ? (
             <>
@@ -107,7 +107,7 @@ const styles = {
     width: 32,
     height: 32,
     borderRadius: "50%",
-    border: "3px solid #333",
+    border: "3px solid #cde8c4",
     borderTopColor: "var(--accent)",
   },
   retryBtn: {
@@ -117,6 +117,7 @@ const styles = {
     padding: "0.5rem 1.25rem",
     color: "var(--text)",
     fontSize: "0.875rem",
+    boxShadow: uiTokens.shadowSoft,
   },
   nav: {
     position: "fixed",
@@ -128,12 +129,13 @@ const styles = {
     alignItems: "center",
     justifyContent: "space-between",
     padding: "0.75rem 1.25rem",
-    background: "linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, transparent 100%)",
-    pointerEvents: "none", // pass clicks through to video
+    background: "linear-gradient(to bottom, rgba(247,255,245,0.95) 0%, rgba(247,255,245,0.2) 100%)",
+    pointerEvents: "none",
   },
   navBrand: {
-    fontWeight: 700,
+    fontWeight: 800,
     fontSize: "1.1rem",
+    fontFamily: "var(--font-heading)",
     letterSpacing: "-0.01em",
     pointerEvents: "all",
   },
@@ -149,12 +151,13 @@ const styles = {
   },
   navBtn: {
     background: uiTokens.glassBg,
-    backdropFilter: "blur(8px)",
+    color: "var(--text)",
+    boxShadow: uiTokens.shadowSoft,
     border: uiTokens.glassBorder,
     borderRadius: uiTokens.radiusPill,
     padding: "0.35rem 0.9rem",
     fontSize: "0.8rem",
-    fontWeight: 600,
+    fontWeight: 700,
   },
   feed: {
     height: "100svh",
@@ -163,3 +166,4 @@ const styles = {
     scrollBehavior: "smooth",
   },
 };
+

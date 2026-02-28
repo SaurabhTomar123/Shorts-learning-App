@@ -72,7 +72,7 @@ export default function CommentSheet({ videoId, onClose }) {
             <div style={styles.handle} />
 
             <div style={styles.header}>
-              <span style={styles.title}>Comments</span>
+              <span style={styles.title}>Discuss</span>
               <button style={styles.closeBtn} onClick={onClose}>X</button>
             </div>
 
@@ -122,7 +122,7 @@ const styles = {
   overlay: {
     position: "fixed",
     inset: 0,
-    background: "rgba(0,0,0,0.6)",
+    background: "rgba(31,41,55,0.35)",
     zIndex: 40,
   },
   sheet: {
@@ -132,15 +132,18 @@ const styles = {
     right: 0,
     zIndex: 50,
     background: "var(--sheet-bg)",
-    borderRadius: `${uiTokens.radiusPill}px ${uiTokens.radiusPill}px 0 0`,
+    borderRadius: 0,
+    borderTop: "1px solid var(--border)",
     maxHeight: "70vh",
     display: "flex",
     flexDirection: "column",
+    boxShadow: uiTokens.shadowSoft,
+    overflow: "hidden",
   },
   handle: {
     width: 40,
     height: 4,
-    background: "#444",
+    background: "#b8d8ad",
     borderRadius: 2,
     margin: "12px auto 0",
   },
@@ -151,7 +154,7 @@ const styles = {
     padding: "0.75rem 1.25rem",
     borderBottom: "1px solid var(--border)",
   },
-  title: { fontWeight: 600, fontSize: "1rem" },
+  title: { fontWeight: 800, fontSize: "1rem", fontFamily: "var(--font-heading)" },
   closeBtn: { color: "var(--text-muted)", fontSize: "1rem" },
   list: {
     flex: 1,
@@ -171,7 +174,7 @@ const styles = {
     width: 34,
     height: 34,
     borderRadius: "50%",
-    background: "#333",
+    background: "#e6f7df",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -190,7 +193,7 @@ const styles = {
   },
   input: {
     flex: 1,
-    background: "#2a2a2a",
+    background: "#ffffff",
     border: "1px solid var(--border)",
     borderRadius: uiTokens.radiusPill,
     padding: "0.6rem 1rem",
@@ -200,7 +203,7 @@ const styles = {
   },
   sendBtn: {
     background: "var(--accent)",
-    color: "#fff",
+    color: "#ffffff",
     borderRadius: uiTokens.radiusPill,
     padding: "0.6rem 1.1rem",
     fontWeight: 600,

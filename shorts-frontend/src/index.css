@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap");
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -5,16 +7,19 @@
 }
 
 :root {
-  --bg: #000;
-  --surface: #111;
-  --border: #222;
-  --text: #fff;
-  --text-muted: #aaa;
-  --accent: #ff2d55;       /* like red */
-  --accent-blue: #0095f6;  /* bookmark blue */
-  --sheet-bg: #1a1a1a;
-  --radius: 12px;
-  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --bg: #f7fff5;
+  --surface: #ffffff;
+  --border: #d9f0d2;
+  --text: #1f2937;
+  --text-muted: #6b7280;
+  --accent: #58cc02;
+  --accent-coral: #ff6b6b;
+  --accent-blue: #1cb0f6;
+  --accent-orange: #ff9600;
+  --sheet-bg: #f4fbf6;
+  --radius: 16px;
+  --font: "DM Sans", "Segoe UI", sans-serif;
+  --font-heading: "Nunito", "DM Sans", sans-serif;
 }
 
 html, body, #root {
@@ -25,7 +30,6 @@ html, body, #root {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Hide scrollbar globally — navigation is handled by scroll snapping */
 ::-webkit-scrollbar { display: none; }
 * { scrollbar-width: none; }
 
@@ -45,3 +49,4 @@ a {
   color: inherit;
   text-decoration: none;
 }
+

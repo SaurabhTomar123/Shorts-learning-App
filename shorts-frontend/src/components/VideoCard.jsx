@@ -8,7 +8,20 @@ import { videoAPI } from "../api";
 import { attemptVideoPlay } from "../utils/playbackPolicy";
 import { uiTokens } from "../styles/tokens";
 
-const VIDEO_LAYOUT_MODE = "contained";
+const VIDEO_LAYOUT_MODE = "contained"; // set to "fullscreen" to restore older full-screen mode
+
+const CATEGORY_COLORS = {
+  grammar: "#1CB0F6",
+  vocabulary: "#58CC02",
+  stories: "#8A63D2",
+  speaking: "#FF9600",
+};
+
+function getCategoryColor(category) {
+  if (!category) return "#58CC02";
+  const key = String(category).trim().toLowerCase();
+  return CATEGORY_COLORS[key] || "#58CC02";
+}
 
 export default function VideoCard({ video, onCommentOpen, shouldAutoplayOnMount = false }) {
   const dispatch = useDispatch();
@@ -25,6 +38,7 @@ export default function VideoCard({ video, onCommentOpen, shouldAutoplayOnMount 
 
   const isLiked = likedIds.includes(video.id);
   const isBookmarked = bookmarkedIds.includes(video.id);
+  const categoryColor = getCategoryColor(video.category);
   const videoSrc = video.video_url
     || (/^https?:\/\//i.test(video.file_path || "")
       ? video.file_path
@@ -37,12 +51,8 @@ export default function VideoCard({ video, onCommentOpen, shouldAutoplayOnMount 
   useEffect(() => {
     const el = videoRef.current;
     if (!el) return;
-
-    if (isInView) {
-      attemptPlay(el);
-    } else {
-      el.pause();
-    }
+    if (isInView) attemptPlay(el);
+    else el.pause();
   }, [attemptPlay, isInView]);
 
   useEffect(() => {
@@ -52,16 +62,14 @@ export default function VideoCard({ video, onCommentOpen, shouldAutoplayOnMount 
     attemptPlay(el);
   }, [attemptPlay, shouldAutoplayOnMount]);
 
-  useEffect(() => {
-    return () => clearTimeout(clickIconTimer.current);
-  }, []);
+  useEffect(() => () => clearTimeout(clickIconTimer.current), []);
 
   const handleVideoClick = () => {
     const el = videoRef.current;
     if (!el) return;
 
     if (el.paused) {
-      el.play();
+      el.play().catch(() => {});
       setClickIcon("play");
     } else {
       el.pause();
@@ -74,14 +82,11 @@ export default function VideoCard({ video, onCommentOpen, shouldAutoplayOnMount 
 
   const handleLike = async () => {
     if (!isAuthenticated) return navigate("/login");
-
     const originalCount = video.like_count;
     dispatch(optimisticLike({ videoId: video.id }));
-
     try {
       await videoAPI.like(video.id);
     } catch {
-      // API failed — roll back the optimistic update
       dispatch(revertLike({ videoId: video.id, originalCount }));
     }
   };
@@ -92,7 +97,6 @@ export default function VideoCard({ video, onCommentOpen, shouldAutoplayOnMount 
     try {
       await videoAPI.bookmark(video.id);
     } catch {
-      // Roll back on failure
       dispatch(toggleBookmarkLocal({ videoId: video.id }));
     }
   };
@@ -110,7 +114,6 @@ export default function VideoCard({ video, onCommentOpen, shouldAutoplayOnMount 
           ...(isContainedLayout ? styles.frameContained : styles.frameFullscreen),
         }}
       >
-        {/* Video element */}
         <video
           ref={videoRef}
           src={videoSrc}
@@ -128,13 +131,13 @@ export default function VideoCard({ video, onCommentOpen, shouldAutoplayOnMount 
 
         {clickIcon && (
           <motion.div
-            style={styles.pauseIcon}
+            style={styles.clickBadge}
             initial={{ opacity: 0, scale: 0.6 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
           >
-            {clickIcon === "play" ? "▶" : "⏸"}
+            {clickIcon === "play" ? "PLAY" : "PAUSE"}
           </motion.div>
         )}
 
@@ -143,10 +146,13 @@ export default function VideoCard({ video, onCommentOpen, shouldAutoplayOnMount 
         <div style={styles.info}>
           <p style={styles.username}>@{video.username}</p>
           <p style={styles.title}>{video.title}</p>
-          {video.description && (
-            <p style={styles.description}>{video.description}</p>
+          {video.description && <p style={styles.description}>{video.description}</p>}
+          {video.category && (
+            <span style={{ ...styles.category, borderColor: categoryColor }}>
+              <span style={{ ...styles.categoryDot, background: categoryColor }} />
+              {video.category}
+            </span>
           )}
-          {video.category && <span style={styles.category}>{video.category}</span>}
         </div>
 
         <div style={styles.actions}>
@@ -156,10 +162,10 @@ export default function VideoCard({ video, onCommentOpen, shouldAutoplayOnMount 
             onClick={handleLike}
             active={isLiked}
           />
-          <ActionBtn icon="💬" label="Comment" onClick={handleComment} />
+          <ActionBtn icon="💬" label="Discuss" onClick={handleComment} />
           <ActionBtn
             icon={isBookmarked ? "🔖" : "📌"}
-            label={isBookmarked ? "Saved" : "Save"}
+            label="Save"
             onClick={handleBookmark}
             active={isBookmarked}
           />
@@ -179,8 +185,8 @@ function ActionBtn({ icon, label, onClick, active }) {
     <motion.button
       style={{ ...styles.actionBtn, ...(active ? styles.actionBtnActive : {}) }}
       onClick={onClick}
-      whileTap={{ scale: 0.85 }}
-      transition={{ type: "spring", stiffness: 400, damping: 17 }}
+      whileTap={{ scale: 0.9 }}
+      transition={{ type: "spring", stiffness: 500, damping: 14 }}
     >
       <span style={styles.actionIcon}>{icon}</span>
       <span style={styles.actionLabel}>{label}</span>
@@ -198,12 +204,12 @@ const styles = {
     alignItems: "center",
     justifyContent: "center",
     scrollSnapAlign: "start",
-    background: "#000",
+    background: "linear-gradient(180deg, #f7fff5 0%, #e7f8f0 100%)",
   },
   frame: {
     position: "relative",
     overflow: "hidden",
-    background: "#000",
+    background: "#0f172a",
   },
   frameFullscreen: {
     width: "100%",
@@ -220,28 +226,33 @@ const styles = {
   video: {
     width: "100%",
     height: "100%",
-    background: "#000",
+    background: "#0f172a",
     cursor: "pointer",
   },
-  videoFullscreen: {
-    objectFit: "cover",
-  },
-  videoContained: {
-    objectFit: "contain",
-  },
-  pauseIcon: {
+  videoFullscreen: { objectFit: "cover" },
+  videoContained: { objectFit: "contain" },
+  clickBadge: {
     position: "absolute",
-    top: "50%",
-    left: "50%",
-    transform: "translate(-50%, -50%)",
-    fontSize: "3.5rem",
+    inset: 0,
+    width: "max-content",
+    height: "max-content",
+    margin: "auto",
+    fontSize: "0.85rem",
+    letterSpacing: "0.06em",
+    fontWeight: 800,
+    background: "rgba(255,255,255,0.92)",
+    color: "#1f2937",
+    borderRadius: uiTokens.radiusPill,
+    padding: "0.5rem 0.9rem",
+    border: "1px solid rgba(88, 204, 2, 0.35)",
     pointerEvents: "none",
     zIndex: 5,
+    fontFamily: "var(--font-heading)",
   },
   scrim: {
     position: "absolute",
     inset: 0,
-    background: "linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 50%, transparent 100%)",
+    background: "linear-gradient(to top, rgba(0,0,0,0.68) 0%, transparent 55%, transparent 100%)",
     pointerEvents: "none",
   },
   info: {
@@ -257,30 +268,42 @@ const styles = {
   username: {
     fontWeight: 700,
     fontSize: "0.95rem",
+    color: "#ffffff",
     textShadow: "0 1px 4px rgba(0,0,0,0.6)",
   },
   title: {
-    fontWeight: 600,
+    fontWeight: 700,
     fontSize: "1rem",
+    color: "#ffffff",
     textShadow: "0 1px 4px rgba(0,0,0,0.6)",
+    fontFamily: "var(--font-heading)",
   },
   description: {
     fontSize: "0.85rem",
-    color: "rgba(255,255,255,0.85)",
+    color: "rgba(255,255,255,0.9)",
     display: "-webkit-box",
     WebkitLineClamp: 2,
     WebkitBoxOrient: "vertical",
     overflow: "hidden",
   },
   category: {
-    display: "inline-block",
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "0.4rem",
     marginTop: "0.2rem",
-    background: "rgba(255,255,255,0.15)",
-    backdropFilter: "blur(4px)",
-    borderRadius: 20,
+    background: "rgba(255,255,255,0.9)",
+    border: "1px solid",
+    color: "#1f2937",
+    borderRadius: uiTokens.radiusPill,
     padding: "0.2rem 0.7rem",
     fontSize: "0.75rem",
-    fontWeight: 600,
+    fontWeight: 700,
+  },
+  categoryDot: {
+    width: 8,
+    height: 8,
+    borderRadius: "50%",
+    flexShrink: 0,
   },
   actions: {
     position: "absolute",
@@ -289,26 +312,29 @@ const styles = {
     zIndex: 10,
     display: "flex",
     flexDirection: "column",
-    gap: "1.25rem",
+    gap: "1rem",
     alignItems: "center",
   },
   actionBtn: {
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
-    gap: "0.25rem",
+    gap: "0.2rem",
     opacity: 0.9,
   },
   actionBtnActive: {
     opacity: 1,
+    transform: "translateY(-1px)",
   },
   actionIcon: {
-    fontSize: "1.75rem",
-    filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.5))",
+    fontSize: "1.5rem",
+    color: "#ffffff",
+    filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.45))",
   },
   actionLabel: {
     fontSize: "0.7rem",
-    fontWeight: 600,
+    fontWeight: 700,
+    color: "#ffffff",
     textShadow: "0 1px 3px rgba(0,0,0,0.8)",
   },
 };
